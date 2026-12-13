@@ -33,6 +33,10 @@ For Kubernetes clusters with limited resources such as on local developer instal
 
 Per default, Theodolite sets up a Kafka cluster. For benchmarking scenarios where Kafka is not needed, you can disable all Kafka-related parts using a [*Kafka-less* values file](https://github.com/cau-se/theodolite/blob/main/helm/preconfigs/kafka-less.yaml).
 
+### Image versions
+
+By default, the chart uses the images of the Theodolite operator, the SLO checkers and the random scheduler matching the chart's `appVersion` (e.g., `v0.11.0` for chart version 0.11.0). Snapshot versions of the chart use the `latest` images instead. To use a different version, set the corresponding `imageTag` value, for example `operator.imageTag`.
+
 ### Persisting results
 
 To store the results of benchmark executions in a [PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes), `operator.resultsVolume.persistent.enabled` has to be set to `true`. This requires that either a statically provisioned PersistentVolume is available or a dynamic provisioner exists (which is the case for many Kubernetes installations). If required, you can select a storage class with `operator.resultsVolume.persistent.storageClassName`.

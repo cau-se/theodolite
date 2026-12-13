@@ -22,7 +22,7 @@ spec:
       serviceAccount: {{ include "theodolite.fullname" . }}-random-scheduler
       containers:
         - name: random-scheduler
-          image: "{{ .Values.randomScheduler.image }}:{{ .Values.randomScheduler.imageTag }}"
+          image: "{{ .Values.randomScheduler.image }}:{{ include "theodolite.imageTag" (list . .Values.randomScheduler.imageTag) }}"
           imagePullPolicy: "{{ .Values.randomScheduler.imagePullPolicy }}"
           env:
             - name: TARGET_NAMESPACE
