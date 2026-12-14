@@ -132,7 +132,7 @@ lint-helm:
   stage: check
   needs: []
   image:
-    name: alpine/helm:3.5.2
+    name: alpine/helm:3.18.3
     entrypoint: [""]
   script: helm lint helm/
   rules:
