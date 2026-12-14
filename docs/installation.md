@@ -73,6 +73,22 @@ helm test theodolite
 ```
 
 
+## Upgrade Theodolite
+
+Helm does not upgrade custom resource definitions (CRDs) of already installed charts. Before upgrading Theodolite with `helm upgrade`, apply the CRDs of the new chart version, which include the CRDs of Theodolite and of its dependencies such as the Prometheus operator:
+
+```sh
+helm show crds theodolite/theodolite --version <new-version> \
+  | awk '/^apiVersion:/{print "---"}1' \
+  | kubectl apply --server-side --force-conflicts -f -
+```
+
+The `awk` command separates the individual CRDs, which `helm show crds` does not reliably do. `--force-conflicts` is required as these CRDs were initially created by Helm. Afterwards, upgrade the chart as usual:
+
+```sh
+helm upgrade theodolite theodolite/theodolite --version <new-version>
+```
+
 ## Uninstall Theodolite
 
 The Theodolite Helm chart can easily be removed with:
