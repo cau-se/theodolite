@@ -167,6 +167,10 @@ kube-prometheus-stack:
       enabled: false
     serviceAccount:
       create: true
+    kubeletService:
+      # Maintaining the kubelet service requires listing nodes, which needs cluster-wide permissions
+      # (see `global.rbac.create`). Enabled in the extended metrics preconfig.
+      enabled: false
   
   prometheus:
     enabled: false # Default is using our own Prometheus

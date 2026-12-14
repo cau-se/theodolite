@@ -11,13 +11,23 @@ import io.quarkus.runtime.annotations.RegisterForReflection
 @RegisterForReflection
 data class PrometheusResponse (
     /**
-     * Indicates whether the query was successful.
+     * Indicates whether the query was successful, either "success" | "error"
      */
     var status: String? = null,
     /**
      * The data section of the query result contains the information about the resultType and the values itself.
      */
-    var data: PromData? = null
+    var data: PromData? = null,
+    /**
+     * Warnings that occurred while executing the query.
+     * See [format overview](https://prometheus.io/docs/prometheus/latest/querying/api/#format-overview).
+     */
+    var warnings: List<String>? = null,
+    /**
+     * Info-level annotations that occurred while executing the query.
+     * See [format overview](https://prometheus.io/docs/prometheus/latest/querying/api/#format-overview).
+     */
+    var infos: List<String>? = null
 ) : MetricQueryResponse {
     companion object {
         fun fromString(json: String): PrometheusResponse {
