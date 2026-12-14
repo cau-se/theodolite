@@ -155,45 +155,10 @@ test-helm:
   cache:
     paths:
       - helm/charts
-  before_script:
-    - k3d help
-    - k3d version
-    - k3d cluster create $CLUSTERNAME --agents 1 --wait -p "30000:30000@agent:0"
-    # show cluster info
-    - kubectl cluster-info
-    - helm version
   script:
-    # Test the operator and SLO checker of this commit instead of the latest published images
-    - docker build -f theodolite/src/main/docker/Dockerfile.jvm -t theodolite:ci theodolite/
-    - docker build -t theodolite-slo-checker-generic:ci slo-checker/generic/
-    - k3d image import theodolite:ci theodolite-slo-checker-generic:ci -c $CLUSTERNAME
-    # Display initial pods, etc.
-    - cd helm
-    - helm dependencies update .
-    - >
-      helm install theodolite . -f preconfigs/minimal.yaml --wait --timeout 10m0s
-      --set operator.image=theodolite
-      --set operator.imageTag=ci
-      --set operator.imagePullPolicy=IfNotPresent
-      --set operator.sloChecker.generic.image=theodolite-slo-checker-generic
-      --set operator.sloChecker.generic.imageTag=ci
-      --set operator.sloChecker.generic.imagePullPolicy=IfNotPresent
-    - kubectl get nodes -o wide
-    - kubectl get pods --all-namespaces -o wide
-    - kubectl get services --all-namespaces -o wide
-    - helm test theodolite
-  after_script:
-    - kubectl get pods --all-namespaces -o wide
-    - |
-      kubectl get pods --all-namespaces --no-headers -o custom-columns='NAMESPACE:.metadata.namespace,NAME:.metadata.name' |
-      while read -r namespace pod; do
-        ready=$(kubectl get pod "$pod" -n "$namespace" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')
-        if [ "$ready" != "True" ]; then
-          echo "Logs for not-ready pod $namespace/$pod:"
-          kubectl logs "$pod" -n "$namespace" --all-containers=true --ignore-errors=true || true
-        fi
-      done
-    - k3d cluster delete $CLUSTERNAME
+    # Builds the images of the operator and SLO checkers of this commit, installs the chart
+    # with them in a k3d cluster, and runs the Helm tests (see helm/test-chart.sh --help)
+    - helm/test-chart.sh --skip-gradle --name "$CLUSTERNAME"
   rules:
   - changes:
     - helm/**/*
