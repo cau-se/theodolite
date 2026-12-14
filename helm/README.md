@@ -52,6 +52,23 @@ The `awk` command separates the individual CRDs, which `helm show crds` does not
 helm upgrade theodolite theodolite/theodolite --version <new-version>
 ```
 
+### Upgrade from Theodolite 0.10 or earlier
+
+Theodolite 0.11 replaces the API version of the Benchmark and Execution CRDs (`theodolite.rocks/v1beta1` in Theodolite 0.8 to 0.10) with `theodolite.rocks/v1beta2`, which has a different schema. Kubernetes does not allow removing an API version from a CRD that has been used to store resources, so applying the new CRDs fails with an error like:
+
+```
+status.storedVersions[0]: Invalid value: "v1beta1": missing from spec.versions
+```
+
+Instead, back up your Benchmarks and Executions and delete the Theodolite CRDs, which also deletes all Benchmarks and Executions:
+
+```sh
+kubectl get benchmarks,executions --all-namespaces -o yaml > theodolite-backup.yaml
+kubectl delete crd executions.theodolite.rocks benchmarks.theodolite.rocks
+```
+
+Then, upgrade as described above. Afterwards, recreate your Benchmarks and Executions in the `v1beta2` format (see the [Theodolite documentation](https://www.theodolite.rocks)).
+
 ## Uninstall this Chart
 
 The Theodolite Helm can easily be removed with:
