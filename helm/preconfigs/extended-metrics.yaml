@@ -11,6 +11,10 @@ kube-prometheus-stack:
 
   kubelet:
     enabled: true
+
+  prometheusOperator:
+    kubeletService:
+      enabled: true
   
   kubeDns:
     enabled: true
