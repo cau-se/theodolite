@@ -2,6 +2,8 @@
 # This supports shell glob matching, relative path matching, and
 # negation (prefixed with !). Only one pattern per line.
 .DS_Store
+# Scripts for building, publishing and testing the chart
+*.sh
 # Common VCS dirs
 .git/
 .gitignore

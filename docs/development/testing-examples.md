@@ -9,6 +9,8 @@ nav_order: 20
 
 This page describes how to run the HTTP server example end-to-end against locally built images using [k3d](https://k3d.io/). It also covers running the Helm chart test. Use this to verify changes to the operator, the SLO checkers, or the example itself before pushing.
 
+To only run the Helm chart tests, use the script `helm/test-chart.sh` instead of the following steps. It builds the operator and SLO checker images, creates a temporary k3d cluster, installs the chart with these images, runs `helm test`, and deletes the cluster afterwards. The CI pipeline runs the same script. It uses its own kubeconfig file and does not change your current Kubernetes context. Run `helm/test-chart.sh --help` for options, e.g., `--keep` to keep the cluster for further inspection.
+
 ## Prerequisites
 
 - [k3d](https://k3d.io/) (≥ v5)
