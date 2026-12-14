@@ -138,6 +138,8 @@ lint-helm:
   rules:
   - changes:
     - helm/**/*
+    - theodolite/**/*
+    - slo-checker/**/*
   - when: manual
     allow_failure: true
 
@@ -146,7 +148,7 @@ test-helm:
   extends: .dind
   needs:
     - lint-helm
-    # - deploy-theodolite
+    - build-theodolite-jvm
   image: ghcr.io/cau-se/theodolite-build-k3d-helm:20.10.12
   variables:
     CLUSTERNAME: "$CI_PROJECT_NAME-$CI_PIPELINE_ID"
@@ -161,10 +163,21 @@ test-helm:
     - kubectl cluster-info
     - helm version
   script:
+    # Test the operator and SLO checker of this commit instead of the latest published images
+    - docker build -f theodolite/src/main/docker/Dockerfile.jvm -t theodolite:ci theodolite/
+    - docker build -t theodolite-slo-checker-generic:ci slo-checker/generic/
+    - k3d image import theodolite:ci theodolite-slo-checker-generic:ci -c $CLUSTERNAME
     # Display initial pods, etc.
     - cd helm
     - helm dependencies update .
-    - helm install theodolite . -f preconfigs/minimal.yaml --wait --timeout 10m0s
+    - >
+      helm install theodolite . -f preconfigs/minimal.yaml --wait --timeout 10m0s
+      --set operator.image=theodolite
+      --set operator.imageTag=ci
+      --set operator.imagePullPolicy=IfNotPresent
+      --set operator.sloChecker.generic.image=theodolite-slo-checker-generic
+      --set operator.sloChecker.generic.imageTag=ci
+      --set operator.sloChecker.generic.imagePullPolicy=IfNotPresent
     - kubectl get nodes -o wide
     - kubectl get pods --all-namespaces -o wide
     - kubectl get services --all-namespaces -o wide
@@ -181,6 +194,13 @@ test-helm:
         fi
       done
     - k3d cluster delete $CLUSTERNAME
+  rules:
+  - changes:
+    - helm/**/*
+    - theodolite/**/*
+    - slo-checker/**/*
+  - when: manual
+    allow_failure: true
 
 
 # Theodolite Benchmarks
@@ -692,6 +712,9 @@ build-theodolite-jvm:
   stage: build
   extends: .theodolite
   script: ./gradlew --build-cache assemble
+  rules:
+    # Always build, as the Helm smoke test (test-helm) runs the operator of this commit
+    - when: on_success
   artifacts:
     paths:
       - "theodolite/build/quarkus-app/lib/"
