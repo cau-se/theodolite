@@ -20,10 +20,11 @@ again be merged into main.
 3. Update all references to artifacts which are versioned. This includes:
 
     1. Update all references to Theodolite Docker images to tag `v0.3.1`. These are:
-        1. the default `helm/values.yaml` file,
-        2. the example `execution/theodolite.yaml` job,
-        3. the Kubernetes benchmark resources in `theodolite-benchmarks/definitions/**/resources` and
-        4. the Docker Compose files in `theodolite-benchmarks/docker-test`.
+        1. the example `execution/theodolite.yaml` job,
+        2. the Kubernetes benchmark resources in `theodolite-benchmarks/definitions/**/resources` and
+        3. the Docker Compose files in `theodolite-benchmarks/docker-test`.
+
+       The Helm chart does not need to be updated: it derives the tags of Theodolite's images (operator, SLO checkers, random scheduler) from its `appVersion` (see next step).
 
     2. Update both, the `version` and the `appVersion` fields, in the Helm `Charts.yaml` file to `0.3.1`.
 

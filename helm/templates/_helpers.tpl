@@ -67,3 +67,22 @@ Create the name of the results volume to use
 {{- define "theodolite.resultsClaimName" -}}
 {{- default (printf "%s-results" (include "theodolite.fullname" .)) .Values.operator.resultsVolume.persistent.existingClaim }}
 {{- end }}
+
+{{/*
+Image tag for Theodolite's own images. Usage:
+  include "theodolite.imageTag" (list . .Values.operator.imageTag)
+An explicitly configured tag takes precedence. Otherwise, the tag is derived
+from the chart's appVersion ("v" + appVersion, matching the published image
+tags). Snapshot versions have no published images and use "latest" instead.
+*/}}
+{{- define "theodolite.imageTag" -}}
+{{- $root := index . 0 -}}
+{{- $tag := index . 1 -}}
+{{- if $tag -}}
+{{- $tag -}}
+{{- else if contains "SNAPSHOT" $root.Chart.AppVersion -}}
+latest
+{{- else -}}
+{{- printf "v%s" $root.Chart.AppVersion -}}
+{{- end -}}
+{{- end }}

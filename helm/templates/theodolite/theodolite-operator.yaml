@@ -23,7 +23,7 @@ spec:
         runAsUser: 0 # Set the permissions for write access to the volumes.
       containers:
         - name: theodolite
-          image: "{{ .Values.operator.image }}:{{ .Values.operator.imageTag }}"
+          image: "{{ .Values.operator.image }}:{{ include "theodolite.imageTag" (list . .Values.operator.imageTag) }}"
           imagePullPolicy: "{{ .Values.operator.imagePullPolicy }}"
           env:
             - name: NAMESPACE
@@ -99,7 +99,7 @@ spec:
           {{- end}}
         {{- if .Values.operator.sloChecker.generic.enabled }}
         - name: slo-checker-generic
-          image: "{{ .Values.operator.sloChecker.generic.image }}:{{ .Values.operator.sloChecker.generic.imageTag }}"
+          image: "{{ .Values.operator.sloChecker.generic.image }}:{{ include "theodolite.imageTag" (list . .Values.operator.sloChecker.generic.imageTag) }}"
           imagePullPolicy: "{{ .Values.operator.sloChecker.generic.imagePullPolicy }}"
           ports:
           - containerPort: 8082
@@ -116,7 +116,7 @@ spec:
         {{- end }}
         {{- if .Values.operator.sloChecker.lagTrend.enabled }}
         - name: lag-trend-slo-checker
-          image: "{{ .Values.operator.sloChecker.lagTrend.image }}:{{ .Values.operator.sloChecker.lagTrend.imageTag }}"
+          image: "{{ .Values.operator.sloChecker.lagTrend.image }}:{{ include "theodolite.imageTag" (list . .Values.operator.sloChecker.lagTrend.imageTag) }}"
           imagePullPolicy: "{{ .Values.operator.sloChecker.lagTrend.imagePullPolicy }}"
           ports:
           - containerPort: 80

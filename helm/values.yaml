@@ -212,7 +212,7 @@ operator:
   enabled: true
 
   image: ghcr.io/cau-se/theodolite
-  imageTag: latest
+  imageTag: "" # Defaults to "v" + the chart's appVersion ("latest" for snapshot versions)
   imagePullPolicy: Always
 
   nodeSelector: {}
@@ -260,7 +260,7 @@ operator:
     generic:
       enabled: true
       image: ghcr.io/cau-se/theodolite-slo-checker-generic
-      imageTag: latest
+      imageTag: "" # Defaults to "v" + the chart's appVersion ("latest" for snapshot versions)
       imagePullPolicy: Always
       resources:
         requests:
@@ -272,7 +272,7 @@ operator:
     lagTrend:
       enabled: true
       image: ghcr.io/cau-se/theodolite-slo-checker-lag-trend
-      imageTag: latest
+      imageTag: "" # Defaults to "v" + the chart's appVersion ("latest" for snapshot versions)
       imagePullPolicy: Always
       resources:
         requests:
@@ -356,7 +356,7 @@ rbac:
 randomScheduler:
   enabled: false
   image: ghcr.io/cau-se/theodolite-random-scheduler
-  imageTag: latest
+  imageTag: "" # Defaults to "v" + the chart's appVersion ("latest" for snapshot versions)
   imagePullPolicy: Always
   rbac:
     create: true
